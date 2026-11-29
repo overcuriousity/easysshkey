@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # SSH Key Management Script
-# Version: 2.0
+# Version: see VERSION below
 #
 # This script provides a comprehensive set of tools for managing SSH keys and configurations.
 # It allows users to generate new SSH key pairs, import existing keys, configure remote hosts,
@@ -44,6 +44,7 @@
 # menu; under `set -e` a single non-zero return (a failed ssh, a grep that
 # matches nothing) would tear down the whole session mid-operation. Failures
 # are handled explicitly at each call site instead.
+VERSION="2026.11.0"
 set -uo pipefail
 # Uncomment for debugging
 #set -x
