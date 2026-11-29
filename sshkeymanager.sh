@@ -102,6 +102,7 @@ update_globals() {
 
 # Function to display help message
 display_help() {
+    echo "sshkeymanager $VERSION"
     echo "Usage: $(basename "$0") [options]"
     echo
     echo "Options:"

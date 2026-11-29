@@ -8,7 +8,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 - Releases from a `vYYYY.M.N` tag carry `sshkeymanager.sh`, `install.sh`, `SHA256SUMS` and build provenance.
-- `VERSION` in the script; `AGENTS.md`, `SECURITY.md`, `AIRGAP.md`.
+- `VERSION` in the script, shown by `--help`; `AGENTS.md`, `SECURITY.md`, `AIRGAP.md`.
 
 ### Changed
 - CI actions pinned to commit SHAs with read-only permissions; Dependabot keeps them current.
