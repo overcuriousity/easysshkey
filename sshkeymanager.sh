@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+VERSION="2026.11.0"
 
 # SSH Key Management Script
 # Version: see VERSION below
@@ -44,7 +45,6 @@
 # menu; under `set -e` a single non-zero return (a failed ssh, a grep that
 # matches nothing) would tear down the whole session mid-operation. Failures
 # are handled explicitly at each call site instead.
-VERSION="2026.11.0"
 set -uo pipefail
 # Uncomment for debugging
 #set -x
