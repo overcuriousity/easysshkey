@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
+VERSION="2026.11.0"
 
 # SSH Key Management Script
-# Version: 2.0
+# Version: see VERSION below
 #
 # This script provides a comprehensive set of tools for managing SSH keys and configurations.
 # It allows users to generate new SSH key pairs, import existing keys, configure remote hosts,
@@ -101,6 +102,7 @@ update_globals() {
 
 # Function to display help message
 display_help() {
+    echo "sshkeymanager $VERSION"
     echo "Usage: $(basename "$0") [options]"
     echo
     echo "Options:"
