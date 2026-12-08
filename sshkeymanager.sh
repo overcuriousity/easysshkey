@@ -1012,29 +1012,69 @@ copy_key_to_remote() {
     local remote_host="$2"
     local remote_user="$3"
     local remote_port="$4"
+    local auth_key
 
     info "Copying $ssh_keys_location/$key_name.pub to $remote_host..."
 
+    if install_public_key "$key_name" "$remote_host" "$remote_user" "$remote_port"; then
+        audit_log "Copied key $key_name to $remote_user@$remote_host:$remote_port"
+        return 0
+    fi
+
+    warn "Key installation failed. The host may require an existing key for authentication."
+    if ! prompt_yes_no "Retry with an existing private key?" "y"; then
+        return 1
+    fi
+
+    if ! auth_key=$(select_key_file "existing private" "$ssh_keys_location/id_rsa" "id_*" "false"); then
+        error "Select a readable private key that already has access to $remote_host."
+        return 1
+    fi
+    if [ "$auth_key" = "$ssh_keys_location/$key_name" ]; then
+        error "The key being installed cannot authenticate to $remote_host before installation; select a different key."
+        return 1
+    fi
+
+    info "Retrying with $auth_key for authentication..."
+    if install_public_key "$key_name" "$remote_host" "$remote_user" "$remote_port" "$auth_key"; then
+        audit_log "Copied key $key_name to $remote_user@$remote_host:$remote_port"
+        return 0
+    fi
+
+    error "Could not install the public key; verify that $auth_key already has access to $remote_host."
+    return 1
+}
+
+install_public_key() {
+    local key_name="$1"
+    local remote_host="$2"
+    local remote_user="$3"
+    local remote_port="$4"
+    local auth_key="${5:-}"
+    local copy_auth_opts=()
+    local ssh_auth_opts=()
+
+    if [ -n "$auth_key" ]; then
+        copy_auth_opts=(-o "IdentityFile=$auth_key" -o "IdentitiesOnly=yes")
+        ssh_auth_opts=(-i "$auth_key" -o "IdentitiesOnly=yes")
+    fi
+
     if [ "$agnostic_authorized_keys" = false ]; then
         info "Running ssh-copy-id with user/hostname restrictions..."
-        ssh-copy-id -f -i "$ssh_keys_location/$key_name.pub" "$remote_user@$remote_host" -p "$remote_port"
+        ssh-copy-id -f -i "$ssh_keys_location/$key_name.pub" \
+            "${copy_auth_opts[@]}" "$remote_user@$remote_host" -p "$remote_port"
     else
         info "Adding key to authorized_keys without user/hostname restrictions"
-        # Read the public key and preserve all parts including comment
         local pubkey
         pubkey=$(cat "$ssh_keys_location/$key_name.pub")
-        
-        # Use a more robust method to add the key
-        if echo "$pubkey" | ssh "$remote_user@$remote_host" -p "$remote_port" \
+
+        if echo "$pubkey" | ssh "${ssh_auth_opts[@]}" "$remote_user@$remote_host" -p "$remote_port" \
             "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"; then
             success "Key successfully copied to remote host."
         else
-            error "Failed to copy key to remote host."
             return 1
         fi
     fi
-    
-    audit_log "Copied key $key_name to $remote_user@$remote_host:$remote_port"
 }
 
 configure_per_host_ssh() {
