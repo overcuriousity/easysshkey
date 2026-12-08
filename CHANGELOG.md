@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [2026.12.0] - 2026-12-08
+
+### Fixed
+- Ed25519 and hardware key generation no longer abort on an unset key size.
+
 ## [2026.11.0] - 2026-11-29
 
 ### Added
