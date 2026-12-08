@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-VERSION="2026.12.0"
+VERSION="2026.12.1"
 
 # SSH Key Management Script
 # Version: see VERSION below

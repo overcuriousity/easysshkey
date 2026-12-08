@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-08
+
+### Fixed
+- Public-key deployment can retry with an existing private key when normal authentication fails.
+
 ## [2026.12.0] - 2026-12-08
 
 ### Fixed
