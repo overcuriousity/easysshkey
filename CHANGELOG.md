@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are CalVer `YYYY.M.N`.
+
+## [Unreleased]
+
+## [2026.11.0] - 2026-11-29
+
+### Added
+- Releases from a `vYYYY.M.N` tag carry `sshkeymanager.sh`, `install.sh`, `SHA256SUMS` and build provenance.
+- `VERSION` in the script, shown by `--help`; `AGENTS.md`, `SECURITY.md`, `AIRGAP.md`.
+
+### Changed
+- CI actions pinned to commit SHAs with read-only permissions; Dependabot keeps them current.
