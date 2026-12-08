@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-08
+
+### Fixed
+- Remote sshd configuration leaves terminal input available for interactive sudo authentication.
+
 ## [2026.12.1] - 2026-12-08
 
 ### Fixed

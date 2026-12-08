@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-VERSION="2026.12.1"
+VERSION="2026.12.2"
 
 # SSH Key Management Script
 # Version: see VERSION below
@@ -1407,9 +1407,10 @@ EOF
             [ "$disable_password_auth" = true ] && directives+="PasswordAuthentication no"$'\n'
 
             info "Applying sshd configuration on $remote_host (sudo may prompt)..."
-            if ssh -t "$remote_user@$remote_host" -p "$remote_port" \
-                "REMOTE_DIRECTIVES=$(printf '%q' "$directives") sudo -p 'sudo password for %u@%h: ' bash -s" <<'REMOTE_EOF'
+            local remote_script
+            remote_script=$(cat <<'REMOTE_EOF'
 set -u
+directives=$1
 main_cfg=/etc/ssh/sshd_config
 dropin_dir=/etc/ssh/sshd_config.d
 stamp=$(date +%Y%m%d_%H%M%S)
@@ -1419,7 +1420,7 @@ stamp=$(date +%Y%m%d_%H%M%S)
 if grep -qiE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/' "$main_cfg" 2>/dev/null; then
     mkdir -p "$dropin_dir"
     target="$dropin_dir/99-sshkeymanager.conf"
-    printf '# Managed by sshkeymanager (%s)\n%s' "$stamp" "$REMOTE_DIRECTIVES" > "$target"
+    printf '# Managed by sshkeymanager (%s)\n%s' "$stamp" "$directives" > "$target"
     chmod 644 "$target"
     echo "Wrote $target"
 else
@@ -1432,7 +1433,7 @@ else
         # that a directive absent from the file is still applied.
         sed -i -E "s|^[[:space:]]*#?[[:space:]]*(${key})[[:space:]]+.*|# (replaced by sshkeymanager) &|I" "$main_cfg"
         printf '%s\n' "$line" >> "$main_cfg"
-    done <<< "$REMOTE_DIRECTIVES"
+    done <<< "$directives"
     echo "Updated $main_cfg (backup: ${main_cfg}.bak.${stamp})"
 fi
 
@@ -1449,7 +1450,9 @@ systemctl restart sshd.service 2>/dev/null \
     || { echo "ERROR: could not restart the ssh service." >&2; exit 1; }
 echo "sshd reloaded."
 REMOTE_EOF
-            then
+)
+            if ssh -t "$remote_user@$remote_host" -p "$remote_port" \
+                "sudo -p 'sudo password for %u@%h: ' bash -c $(printf '%q' "$remote_script") -- $(printf '%q' "$directives")"; then
                 success "Remote SSH configuration completed for $remote_host."
                 audit_log "Configured remote SSH for $remote_user@$remote_host:$remote_port"
             else
