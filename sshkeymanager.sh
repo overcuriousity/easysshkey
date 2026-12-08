@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-VERSION="2026.11.0"
+VERSION="2026.12.0"
 
 # SSH Key Management Script
 # Version: see VERSION below
@@ -735,7 +735,7 @@ prompt_remote_details() {
 # Refactored generate_ssh_key function
 generate_ssh_key() {
     local key_type
-    local key_size
+    local key_size=""
     local key_name
     local use_passphrase
 
